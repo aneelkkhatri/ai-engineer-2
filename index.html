@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>AI Engineer — Field Guide &amp; Interactive Shorts</title>
+  <meta name="description" content="Learn production AI Engineering quickly and deeply through 43 concise Shorts, 10 interactive simulators, active recall drills, and 7 hands-on mini-labs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2318181b'/%3E%3Crect x='7' y='7' width='7' height='7' fill='%23d9480f'/%3E%3Cpath d='M18 8h7v16h-3.5V11.5H18V8zM7 18h11v6H7v-6z' fill='%23faf9f6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button type="button" class="brand-btn" id="brand-home-btn" aria-label="AI Engineer Field Guide home">
+          <span class="brand-square" aria-hidden="true"></span>
+          <span class="brand-name">AI Engineer</span>
+          <span class="brand-tag">Field Guide</span>
+        </button>
+      </div>
+
+      <nav class="primary-nav" aria-label="Course views">
+        <button type="button" class="nav-link" data-view="shorts" aria-current="page">Shorts</button>
+        <button type="button" class="nav-link" data-view="roadmap">Roadmap</button>
+        <button type="button" class="nav-link" data-view="drill">
+          Recall
+          <span class="nav-count" id="drill-due-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-link" data-view="labs">Labs</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="tool-btn search-trigger" id="open-search-btn" aria-label="Search topics (Slash)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-trigger-label">Search</span>
+          <kbd>/</kbd>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Code snippet language">
+          <button type="button" class="lang-btn" data-lang="py" aria-pressed="true">Py</button>
+          <button type="button" class="lang-btn" data-lang="ts" aria-pressed="false">TS</button>
+        </div>
+
+        <button type="button" class="tool-btn" id="open-shortcuts-btn" aria-label="Keyboard shortcuts and settings">
+          <kbd>?</kbd>
+        </button>
+
+        <button type="button" class="tool-btn theme-toggle" id="theme-toggle-btn" aria-label="Toggle color theme">
+          <svg class="theme-icon theme-icon-dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="theme-icon theme-icon-light" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="visually-hidden theme-label-dark">Switch to dark theme</span>
+          <span class="visually-hidden theme-label-light">Switch to light theme</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="global-progress-strip" aria-hidden="true">
+      <div class="global-progress-fill" id="global-progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main">
+    <h1 id="main-heading" class="visually-hidden" tabindex="-1">AI Engineer Field Guide</h1>
+
+    <!-- View 1: Shorts Feed -->
+    <section id="view-shorts" class="view-section" aria-label="Interactive Shorts feed">
+      <div class="shorts-layout">
+        <aside class="shorts-rail" aria-label="Course index">
+          <div class="rail-header">
+            <div class="rail-metrics">
+              <div class="rail-metric">
+                <span class="rail-metric-label">Mastered</span>
+                <span class="rail-metric-value" id="stat-mastered">0 / 43</span>
+              </div>
+              <div class="rail-metric">
+                <span class="rail-metric-label">Streak</span>
+                <span class="rail-metric-value" id="stat-streak">0</span>
+              </div>
+            </div>
+            <div class="rail-filter-row" role="group" aria-label="Filter index">
+              <button type="button" class="text-tab is-active" data-rail-filter="all">All</button>
+              <button type="button" class="text-tab" data-rail-filter="unseen">Unseen</button>
+              <button type="button" class="text-tab" data-rail-filter="bookmarked">Saved</button>
+            </div>
+          </div>
+          <div class="rail-list" id="rail-list"></div>
+        </aside>
+
+        <div class="shorts-stage">
+          <div class="short-toolbar">
+            <div class="short-toolbar-left">
+              <button type="button" class="mobile-outline-btn" id="open-outline-btn" aria-label="Open course index">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span>Index</span>
+              </button>
+              <span class="short-counter" id="short-counter">01 / 43</span>
+            </div>
+            <div class="short-toolbar-right">
+              <button type="button" class="btn-ghost btn-sm" id="prev-short-btn" aria-label="Previous short (K or Left arrow)">Prev</button>
+              <button type="button" class="btn-primary btn-sm" id="next-short-btn" aria-label="Next short (J or Right arrow)">Next →</button>
+            </div>
+          </div>
+
+          <article class="short-article" id="short-card" aria-live="off">
+            <!-- Rendered dynamically -->
+          </article>
+
+          <div class="short-bottom-bar">
+            <button type="button" class="btn-ghost" id="prev-short-bottom-btn">← Previous</button>
+            <div class="short-bottom-hint"><kbd>J</kbd>/<kbd>K</kbd> navigate · <kbd>1</kbd>–<kbd>4</kbd> quiz · <kbd>C</kbd> toggle code</div>
+            <button type="button" class="btn-primary" id="next-short-bottom-btn">Next Short →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Full Roadmap -->
+    <section id="view-roadmap" class="view-section" hidden aria-label="Complete AI Engineer Roadmap">
+      <div class="container">
+        <div class="page-hero">
+          <div>
+            <p class="eyebrow">Curriculum · 2026 Edition</p>
+            <h2 class="page-title">The Production AI Engineer Roadmap</h2>
+            <p class="page-lead">
+              Seven phases, 43 concise Shorts, 10 live simulators, and 7 build labs. Ordered for real engineering leverage:
+              <strong>Evals &amp; Observability</strong> come early, <strong>Hybrid &amp; Agentic Retrieval</strong> replace naive vector RAG,
+              and <strong>Agent Security &amp; Production Systems</strong> are first-class citizens.
+            </p>
+          </div>
+          <div class="hero-progress-card">
+            <div class="hero-progress-top">
+              <span class="hero-progress-title">Mastery</span>
+              <span class="hero-progress-pct" id="roadmap-pct">0%</span>
+            </div>
+            <progress id="roadmap-progress-bar" max="43" value="0">0%</progress>
+            <div class="hero-progress-meta" id="roadmap-progress-meta">0 of 43 Shorts mastered · 0 of 7 Labs completed</div>
+            <div class="hero-progress-actions">
+              <button type="button" class="btn-primary btn-sm" id="resume-learning-btn">Continue →</button>
+              <button type="button" class="btn-ghost btn-sm" id="reset-progress-open-btn">Progress &amp; Export</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-controls">
+          <div class="filter-tabs" role="group" aria-label="Filter roadmap shorts">
+            <button type="button" class="text-tab is-active" data-roadmap-filter="all">All (43)</button>
+            <button type="button" class="text-tab" data-roadmap-filter="sim">Interactive Simulators (10)</button>
+            <button type="button" class="text-tab" data-roadmap-filter="unseen">Not Mastered</button>
+            <button type="button" class="text-tab" data-roadmap-filter="bookmarked">Saved</button>
+            <button type="button" class="text-tab" data-roadmap-filter="mastered">Mastered</button>
+          </div>
+        </div>
+
+        <div class="roadmap-phases" id="roadmap-phases"></div>
+      </div>
+    </section>
+
+    <!-- View 3: Active Recall Drill -->
+    <section id="view-drill" class="view-section" hidden aria-label="Active Recall Drill">
+      <div class="container container-narrow">
+        <div class="page-hero compact">
+          <div>
+            <p class="eyebrow">Active Recall · Spaced Review</p>
+            <h2 class="page-title">Engineering Recall Drill</h2>
+            <p class="page-lead">
+              Retrieval practice beats re-reading. This 10-card deck prioritizes topics you missed or haven’t verified yet.
+            </p>
+          </div>
+        </div>
+        <div id="drill-container"></div>
+      </div>
+    </section>
+
+    <!-- View 4: Hands-on Mini-Labs -->
+    <section id="view-labs" class="view-section" hidden aria-label="Hands-on Mini-Labs">
+      <div class="container container-labs">
+        <div class="page-hero compact">
+          <div>
+            <p class="eyebrow">Applied Practice · 7 Projects</p>
+            <h2 class="page-title">Hands-On Mini-Labs</h2>
+            <p class="page-lead">
+              Shorts build crisp mental models; shipping un-abstracted code cements them. Complete one focused build after each phase with persisted checklists and production acceptance criteria.
+            </p>
+          </div>
+        </div>
+        <div class="labs-grid" id="labs-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Search Modal -->
+  <dialog id="search-dialog" class="modal-dialog search-dialog" closedby="any" aria-labelledby="search-dialog-title">
+    <div class="modal-header">
+      <h1 id="search-dialog-title" class="modal-title">Jump to Topic</h1>
+      <button type="button" class="tool-btn modal-close" data-close-dialog aria-label="Close search">Esc</button>
+    </div>
+    <div class="search-input-wrap">
+      <label for="search-input" class="visually-hidden">Search Shorts and concepts</label>
+      <input id="search-input" type="search" placeholder="Search hybrid search, MCP, evals, prompt injection, caching..." autocomplete="off" autofocus>
+    </div>
+    <div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div>
+  </dialog>
+
+  <!-- Mobile Index Modal -->
+  <dialog id="outline-dialog" class="modal-dialog outline-dialog" closedby="any" aria-labelledby="outline-dialog-title">
+    <div class="modal-header">
+      <h1 id="outline-dialog-title" class="modal-title">Course Index (43 Shorts)</h1>
+      <button type="button" class="tool-btn modal-close" data-close-dialog aria-label="Close index">Close</button>
+    </div>
+    <div id="mobile-rail-list" class="rail-list mobile-rail-list"></div>
+  </dialog>
+
+  <!-- Keyboard Shortcuts & Progress Modal -->
+  <dialog id="shortcuts-dialog" class="modal-dialog" closedby="any" aria-labelledby="shortcuts-dialog-title">
+    <div class="modal-header">
+      <h1 id="shortcuts-dialog-title" class="modal-title">Shortcuts &amp; Progress</h1>
+      <button type="button" class="tool-btn modal-close" data-close-dialog aria-label="Close dialog">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcut-grid">
+        <div class="shortcut-row"><span>Next / Previous Short</span><span><kbd>J</kbd> / <kbd>K</kbd> or <kbd>→</kbd> / <kbd>←</kbd></span></div>
+        <div class="shortcut-row"><span>Answer Active Recall Check</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div class="shortcut-row"><span>Save / Unsave Short</span><span><kbd>B</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle Naive / Production Code</span><span><kbd>C</kbd></span></div>
+        <div class="shortcut-row"><span>Quick Search</span><span><kbd>/</kbd> or <kbd>⌘K</kbd></span></div>
+        <div class="shortcut-row"><span>Switch Views</span><span><kbd>G</kbd> then <kbd>S</kbd> / <kbd>R</kbd> / <kbd>D</kbd> / <kbd>L</kbd></span></div>
+      </div>
+
+      <hr class="modal-divider">
+
+      <div class="progress-settings">
+        <h2>Local Storage</h2>
+        <p class="muted-text">Progress, recall history, saved items, and lab checklists are stored locally in your browser.</p>
+        <div class="progress-settings-actions">
+          <button type="button" class="btn-ghost btn-sm" id="export-progress-btn">Copy Progress JSON</button>
+          <button type="button" class="btn-danger btn-sm" id="clear-progress-btn">Reset All Progress</button>
+        </div>
+        <p class="muted-text" id="progress-action-msg" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
