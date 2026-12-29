@@ -1,14 +1,16 @@
 import { PHASES, SHORTS, getPhase, getShortsByPhase } from './data/index.js';
 import { escapeHTML, formatInline, highlightCode } from './highlight.js';
 import { renderWidget } from './widgets.js';
+import { renderStoryView, unmountStoryObservers } from './story.js?v=3';
 
 const STORAGE_KEY = 'ai-engineer-shorts-v1';
 
 const defaultProgress = () => ({
-  view: 'shorts',
+  view: 'story',
   currentShortId: 's01',
   lang: 'py',
   codeMode: 'prod', // 'naive' | 'prod'
+  posterMode: false,
   mastered: {},     // { [shortId]: true }
   missed: {},       // { [shortId]: number }
   bookmarked: {},   // { [shortId]: true }
@@ -156,16 +158,20 @@ function updateGlobalChrome() {
 }
 
 function setView(viewName, opts = {}) {
+  if (state.view === 'story' && viewName !== 'story') {
+    unmountStoryObservers();
+  }
   state.view = viewName;
   saveState();
 
   const titles = {
-    shorts: 'Shorts Feed | AI Engineer Shorts',
-    roadmap: 'Complete Roadmap | AI Engineer Shorts',
-    drill: 'Active Recall Drill | AI Engineer Shorts',
-    labs: 'Hands-on Mini-Labs | AI Engineer Shorts',
+    story: 'Story Mode | AI Engineer Field Guide',
+    shorts: 'Shorts Feed | AI Engineer Field Guide',
+    roadmap: 'Complete Roadmap | AI Engineer Field Guide',
+    drill: 'Active Recall Drill | AI Engineer Field Guide',
+    labs: 'Hands-on Mini-Labs | AI Engineer Field Guide',
   };
-  document.title = titles[viewName] || 'AI Engineer Shorts';
+  document.title = titles[viewName] || 'AI Engineer Field Guide';
 
   document.querySelectorAll('.nav-link').forEach((btn) => {
     const active = btn.dataset.view === viewName;
@@ -173,12 +179,14 @@ function setView(viewName, opts = {}) {
     else btn.removeAttribute('aria-current');
   });
 
-  ['shorts', 'roadmap', 'drill', 'labs'].forEach((v) => {
+  ['story', 'shorts', 'roadmap', 'drill', 'labs'].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
   });
 
-  if (viewName === 'shorts') {
+  if (viewName === 'story') {
+    renderStoryCurrent();
+  } else if (viewName === 'shorts') {
     renderRail();
     renderCurrentShort();
   } else if (viewName === 'roadmap') {
@@ -192,6 +200,67 @@ function setView(viewName, opts = {}) {
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function recordQuizResult(short, chosenIdx) {
+  const isCorrect = chosenIdx === short.quiz.answer;
+  if (isCorrect) {
+    state.mastered[short.id] = true;
+    delete state.missed[short.id];
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    announce('Correct! Short marked mastered.');
+  } else {
+    state.missed[short.id] = (state.missed[short.id] || 0) + 1;
+    state.streak = 0;
+    announce('Incorrect. Added to Recall Drill.');
+  }
+  saveState();
+  updateGlobalChrome();
+  return isCorrect;
+}
+
+function openOutlineModal() {
+  renderRailInto(document.getElementById('mobile-rail-list'), true);
+  document.getElementById('outline-dialog')?.showModal();
+}
+
+function renderStoryCurrent() {
+  const root = document.getElementById('story-root');
+  if (!root) return;
+  const idx = getCurrentIndex();
+  const s = SHORTS[idx];
+  renderStoryView(root, {
+    short: s,
+    index: idx,
+    state,
+    onStepShort: (delta) => stepShort(delta),
+    onToggleLang: () => {
+      state.lang = state.lang === 'py' ? 'ts' : 'py';
+      saveState();
+      updateGlobalChrome();
+    },
+    onToggleCodeMode: (mode) => {
+      state.codeMode = mode;
+      saveState();
+    },
+    onQuizAnswer: (short, chosen) => recordQuizResult(short, chosen),
+    onSwitchToCompact: () => setView('shorts'),
+    onOpenRoadmap: () => setView('roadmap'),
+    onOpenIndex: () => openOutlineModal(),
+    onTogglePosterMode: () => {
+      state.posterMode = !state.posterMode;
+      saveState();
+      const shell = document.getElementById('story-shell');
+      const btn = document.getElementById('story-poster-toggle');
+      if (shell) shell.classList.toggle('is-poster', state.posterMode);
+      if (btn) {
+        btn.classList.toggle('is-active-tool', state.posterMode);
+        btn.setAttribute('aria-pressed', String(state.posterMode));
+        btn.textContent = state.posterMode ? 'Wide' : '9:16';
+      }
+    },
+  });
+}
+
 // =========================================================================
 // View 1: Shorts Theater & Outline Rail
 // =========================================================================
@@ -203,8 +272,11 @@ function getCurrentIndex() {
 function goToShort(shortId, fromView = false) {
   state.currentShortId = shortId;
   saveState();
-  if (fromView || state.view !== 'shorts') {
-    setView('shorts');
+  if (state.view === 'story') {
+    renderStoryCurrent();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else if (fromView || state.view !== 'shorts') {
+    setView(state.view === 'roadmap' ? 'story' : 'shorts');
   } else {
     renderRail();
     renderCurrentShort();
@@ -789,7 +861,7 @@ function init() {
   document.querySelectorAll('.nav-link').forEach((btn) => {
     btn.addEventListener('click', () => setView(btn.dataset.view));
   });
-  document.getElementById('brand-home-btn')?.addEventListener('click', () => setView('shorts'));
+  document.getElementById('brand-home-btn')?.addEventListener('click', () => setView('story'));
   document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
 
   // Language switch
@@ -798,7 +870,16 @@ function init() {
       state.lang = btn.dataset.lang;
       saveState();
       updateGlobalChrome();
-      if (state.view === 'shorts') renderCurrentShort();
+      if (state.view === 'shorts') {
+        renderCurrentShort();
+      } else if (state.view === 'story') {
+        const idx = getCurrentIndex();
+        const s = SHORTS[idx];
+        const preCode = document.querySelector('.story-code-wrap .code-pre code');
+        const langBtn = document.getElementById('story-lang-btn');
+        if (preCode && s) preCode.innerHTML = highlightCode(s.code[state.lang][state.codeMode], state.lang);
+        if (langBtn) langBtn.textContent = state.lang === 'py' ? 'Python ⇄ TS' : 'TypeScript ⇄ Py';
+      }
       announce(`Code snippets switched to ${state.lang === 'py' ? 'Python' : 'TypeScript'}`);
     });
   });
@@ -845,11 +926,8 @@ function init() {
   document.getElementById('open-search-btn')?.addEventListener('click', openSearch);
   searchInput?.addEventListener('input', () => renderSearchResults(searchInput.value));
 
-  const outlineDialog = document.getElementById('outline-dialog');
-  document.getElementById('open-outline-btn')?.addEventListener('click', () => {
-    renderRailInto(document.getElementById('mobile-rail-list'), true);
-    outlineDialog?.showModal();
-  });
+  document.getElementById('open-outline-btn')?.addEventListener('click', openOutlineModal);
+  document.getElementById('open-story-mode-btn')?.addEventListener('click', () => setView('story'));
 
   const shortcutsDialog = document.getElementById('shortcuts-dialog');
   document.getElementById('open-shortcuts-btn')?.addEventListener('click', () => shortcutsDialog?.showModal());
@@ -907,6 +985,7 @@ function init() {
     // Two-key "g + view" navigation
     if (Date.now() - lastGTime < 800) {
       lastGTime = 0;
+      if (k === 'v') { setView('story'); return; }
       if (k === 's') { setView('shorts'); return; }
       if (k === 'r') { setView('roadmap'); return; }
       if (k === 'd') { setView('drill'); return; }
@@ -914,7 +993,18 @@ function init() {
     }
     if (k === 'g') { lastGTime = Date.now(); return; }
 
-    if (state.view === 'shorts') {
+    if (state.view === 'story') {
+      if (k === 'j' || e.key === 'ArrowRight') { stepShort(1); }
+      else if (k === 'k' || e.key === 'ArrowLeft') { stepShort(-1); }
+      else if (k === 'b') { toggleBookmark(state.currentShortId); }
+      else if (k === 'c') {
+        state.codeMode = state.codeMode === 'prod' ? 'naive' : 'prod';
+        saveState();
+        renderStoryCurrent();
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        document.querySelector(`[data-story-opt="${Number(e.key) - 1}"]`)?.click();
+      }
+    } else if (state.view === 'shorts') {
       if (k === 'j' || e.key === 'ArrowRight') { stepShort(1); }
       else if (k === 'k' || e.key === 'ArrowLeft') { stepShort(-1); }
       else if (k === 'b') { toggleBookmark(state.currentShortId); }
@@ -937,7 +1027,7 @@ function init() {
   });
 
   // Boot initial view
-  setView(state.view || 'shorts');
+  setView(state.view || 'story');
 }
 
 init();

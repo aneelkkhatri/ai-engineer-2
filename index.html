@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2318181b'/%3E%3Crect x='7' y='7' width='7' height='7' fill='%23d9480f'/%3E%3Cpath d='M18 8h7v16h-3.5V11.5H18V8zM7 18h11v6H7v-6z' fill='%23faf9f6'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/main.css?v=3">
 </head>
 <body>
   <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
@@ -34,7 +34,8 @@
       </div>
 
       <nav class="primary-nav" aria-label="Course views">
-        <button type="button" class="nav-link" data-view="shorts" aria-current="page">Shorts</button>
+        <button type="button" class="nav-link" data-view="story" aria-current="page">Story</button>
+        <button type="button" class="nav-link" data-view="shorts">Shorts</button>
         <button type="button" class="nav-link" data-view="roadmap">Roadmap</button>
         <button type="button" class="nav-link" data-view="drill">
           Recall
@@ -76,8 +77,13 @@
   <main class="app-main" id="app-main">
     <h1 id="main-heading" class="visually-hidden" tabindex="-1">AI Engineer Field Guide</h1>
 
+    <!-- View 0: Scroll-Expanding Story Mode -->
+    <section id="view-story" class="view-section" aria-label="Scroll-expanding Story course">
+      <div id="story-root"></div>
+    </section>
+
     <!-- View 1: Shorts Feed -->
-    <section id="view-shorts" class="view-section" aria-label="Interactive Shorts feed">
+    <section id="view-shorts" class="view-section" hidden aria-label="Interactive Shorts feed">
       <div class="shorts-layout">
         <aside class="shorts-rail" aria-label="Course index">
           <div class="rail-header">
@@ -110,6 +116,7 @@
               <span class="short-counter" id="short-counter">01 / 43</span>
             </div>
             <div class="short-toolbar-right">
+              <button type="button" class="btn-ghost btn-sm" id="open-story-mode-btn">Story View</button>
               <button type="button" class="btn-ghost btn-sm" id="prev-short-btn" aria-label="Previous short (K or Left arrow)">Prev</button>
               <button type="button" class="btn-primary btn-sm" id="next-short-btn" aria-label="Next short (J or Right arrow)">Next →</button>
             </div>
@@ -239,7 +246,7 @@
         <div class="shortcut-row"><span>Save / Unsave Short</span><span><kbd>B</kbd></span></div>
         <div class="shortcut-row"><span>Toggle Naive / Production Code</span><span><kbd>C</kbd></span></div>
         <div class="shortcut-row"><span>Quick Search</span><span><kbd>/</kbd> or <kbd>⌘K</kbd></span></div>
-        <div class="shortcut-row"><span>Switch Views</span><span><kbd>G</kbd> then <kbd>S</kbd> / <kbd>R</kbd> / <kbd>D</kbd> / <kbd>L</kbd></span></div>
+        <div class="shortcut-row"><span>Switch Views</span><span><kbd>G</kbd> then <kbd>V</kbd> / <kbd>S</kbd> / <kbd>R</kbd> / <kbd>D</kbd> / <kbd>L</kbd></span></div>
       </div>
 
       <hr class="modal-divider">
@@ -256,6 +263,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=3"></script>
 </body>
 </html>
